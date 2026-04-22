@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ProShop Ultimate | Admin + Smart POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --admin: #ec489a;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .auth-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: radial-gradient(circle at 10% 30%, #0f172a, #020617);
+        }
+
+        .auth-card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 24px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            width: 100%;
+            max-width: 450px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .auth-toggle span {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--card);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            grid-column: span 2;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        aside {
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem;
+        }
+
+        main {
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: calc(100vh - 70px);
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .nav-btn:hover {
+            background: #2d3748;
+            color: white;
+        }
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: 0.2s;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: 0.2s;
+        }
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-admin {
+            background: var(--admin);
+            color: white;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.75rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th {
+            text-align: left;
+            padding: 12px;
+            background: #2d3748;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--card);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 28px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        #receipt-print {
+            background: white;
+            color: black;
+            padding: 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            border-radius: 16px;
+        }
+        .alert-badge {
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 8px;
+        }
+        .low-stock-tag {
+            color: var(--warning);
+            font-weight: bold;
+        }
+        @media (max-width: 768px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+            aside { display: none; }
+            header { grid-column: span 1; }
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            z-index: 1100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            animation: fadeInOut 3s ease forwards;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            10% { opacity: 1; transform: translateY(0); }
+            90% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); visibility: hidden; }
+        }
+        .profit-highlight {
+            font-size: 1.8rem;
+            color: var(--success);
+            font-weight: bold;
+        }
+        .discount-group {
+            background: rgba(245, 158, 11, 0.1);
+            border-radius: 12px;
+            padding: 10px;
+            margin-top: 5px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .admin-badge {
+            background: var(--admin);
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .password-reveal {
+            background: #2d3748;
+            border-radius: 12px;
+            padding: 4px 8px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<!-- AUTH SECTION (Shop Login + Admin Entry) -->
+<div id="auth-section" class="auth-container">
+    <!-- Shop Owner Signup -->
+    <div id="signup-card" class="auth-card">
+        <h2 style="margin-bottom: 5px;">📋 Open Shop</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Register & unlock smart management</p>
+        <div class="form-group"><label>🏪 Shop Name</label><input type="text" id="reg-shop-name" placeholder="Umer Electronics"></div>
+        <div class="form-group"><label>📂 Business Type</label><select id="reg-biz-type" onchange="toggleOtherBiz()">
+                <option value="Electronics">Electronics</option><option value="Grocery">Grocery</option>
+                <option value="Pharmacy">Pharmacy</option><option value="Garments">Garments</option><option value="Other">Other</option>
+            </select></div>
+        <div id="other-biz-box" class="form-group hidden"><label>Specify</label><input type="text" id="reg-biz-other"></div>
+        <div class="form-group"><label>📞 Phone (Login ID)</label><input type="text" id="reg-phone" placeholder="03XXXXXXXXX"></div>
+        <div class="form-group"><label>🔒 Password</label><input type="password" id="reg-pass"></div>
+        <button class="btn btn-primary" onclick="handleSignup()">🚀 Register Shop</button>
+        <p class="auth-toggle" onclick="toggleAuth('login')">Already have a shop? <span>Login →</span></p>
+        <hr style="margin: 20px 0; border-color: var(--border);">
+        <p class="auth-toggle" onclick="showAdminLogin()" style="color: var(--admin);">🛡️ Admin Portal →</p>
+    </div>
+
+    <!-- Shop Owner Login -->
+    <div id="login-card" class="auth-card hidden">
+        <h2 style="margin-bottom: 5px;">🔐 Shop Login</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Access your dashboard</p>
+        <div class="form-group"><label>Phone Number</label><input type="text" id="login-phone"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="login-pass"></div>
+        <button class="btn btn-primary" onclick="handleLogin()">📊 Login</button>
+        <p class="auth-toggle" onclick="toggleAuth('signup')">New shopkeeper? <span>Sign up</span></p>
+        <hr style="margin: 20px 0; border-color: var(--border);">
+        <p class="auth-toggle" onclick="showAdminLogin()" style="color: var(--admin);">🛡️ Admin Login →</p>
+    </div>
+
+    <!-- Admin Login Panel -->
+    <div id="admin-login-card" class="auth-card hidden">
+        <h2 style="margin-bottom: 5px;">👑 Admin Control Panel</h2>
+        <p style="color: var(--admin); font-size: 0.9rem;">Manage all shops</p>
+        <div class="form-group"><label>Admin Contact (8876)</label><input type="text" id="admin-contact" placeholder="8876"></div>
+        <div class="form-group"><label>Admin Password</label><input type="password" id="admin-pass"></div>
+        <button class="btn btn-admin" onclick="handleAdminLogin()">🔓 Access Admin Zone</button>
+        <p class="auth-toggle" onclick="toggleAuth('signup')">← Back to Shop Login</p>
+    </div>
+</div>
+
+<!-- MAIN APP (Shop Owner Dashboard) -->
+<div id="app-container" class="hidden">
+    <div class="app-grid">
+        <header>
+            <div><h1 id="display-shop-name">Shop Name</h1><p id="display-shop-info" style="font-size: 0.75rem; color: var(--primary);"></p></div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline" onclick="openModal('modal-change-pwd')" style="background:#2d3748;">🔑 Change Password</button>
+                <button class="btn btn-danger" onclick="logout()">🚪 Logout</button>
+            </div>
+        </header>
+
+        <aside><nav>
+            <button class="nav-btn active" onclick="switchTab('pos', this)">🛒 POS Sale</button>
+            <button class="nav-btn" onclick="switchTab('inventory', this)">📦 Stock/Products</button>
+            <button class="nav-btn" onclick="switchTab('ledgers', this)">💳 Customer Dues</button>
+            <button class="nav-btn" onclick="switchTab('history', this)">🔍 Search History</button>
+            <button class="nav-btn" onclick="switchTab('reports', this)">📊 Financials</button>
+            <button class="nav-btn" onclick="switchTab('customers', this)">👥 Customer Records</button>
+        </nav></aside>
+
+        <main>
+            <!-- POS Section -->
+            <section id="view-pos"><div style="display: grid; grid-template-columns: 1fr 350px; gap: 20px;">
+                <div class="card"><h3>🧾 New Bill</h3><br>
+                    <div class="form-group"><label>Invoice ID</label><input type="text" id="pos-id-preview" readonly style="color:var(--primary);"></div>
+                    <div class="form-group"><label>📦 Select Product</label><select id="pos-select-prod" onchange="syncPosPrice()"></select></div>
+                    <div class="form-group"><label>👤 Customer Name</label><input type="text" id="pos-cust-name" placeholder="Walk-in or search"></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group"><label>💰 Price (PKR)</label><input type="number" id="pos-price"></div>
+                        <div class="form-group"><label>🔢 Qty</label><input type="number" id="pos-qty" value="1"></div>
+                    </div>
+                    <div class="discount-group">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="form-group"><label>🏷️ Discount Type</label><select id="discount-type" onchange="calculateDiscount()"><option value="fixed">Fixed (PKR)</option><option value="percent">Percent (%)</option></select></div>
+                            <div class="form-group"><label>💸 Discount Value</label><input type="number" id="discount-value" value="0" oninput="calculateDiscount()"></div>
+                        </div>
+                        <div class="form-group"><label>💰 Final Amount (After Discount)</label><input type="number" id="final-amount" readonly style="background:#0f172a; color:var(--warning); font-weight:bold;"></div>
+                    </div>
+                    <div class="form-group"><label>💵 Payment Mode</label><select id="pos-payment-mode" onchange="toggleDues()"><option value="full">Full Cash</option><option value="partial">Partial / Installment</option></select></div>
+                    <div id="due-input-box" class="hidden"><div class="form-group"><label>💰 Advance Received</label><input type="number" id="pos-advance" value="0" oninput="updateDuePreview()"></div></div>
+                    <div class="form-group"><label>🛡️ Warranty (Days)</label><input type="number" id="pos-warranty" value="0"></div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" style="width:70%" onclick="completeSale()">✅ Save & Print Bill</button>
+                        <button class="btn btn-outline" style="width:30%" onclick="saveCustomerOnly()">💾 Save Customer</button>
+                    </div>
+                </div>
+                <div class="card"><h3>⚠️ Stock Alert</h3><div id="pos-stock-info" style="margin-top:15px;"></div></div>
+            </div></section>
+
+            <section id="view-inventory" class="hidden"><div style="display:flex; justify-content:space-between;"><h2>Stock Management</h2><button class="btn btn-primary" style="width:auto" onclick="openModal('modal-add-prod')">+ Add Product</button></div>
+            <div class="card"><table id="inventory-table"><thead><tr><th>ID</th><th>Name</th><th>Cost</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody></tbody></table></div></section>
+
+            <section id="view-ledgers" class="hidden"><h2>📋 Credit Accounts</h2><div id="ledger-list"></div></section>
+
+            <section id="view-history" class="hidden"><div class="card"><h3>🔎 Search History</h3><input type="text" id="global-search" placeholder="Search by Invoice ID or Customer..." onkeyup="filterHistory()"><table id="history-table"><thead><tr><th>ID</th><th>Date</th><th>Customer</th><th>Product</th><th>Total</th><th>Profit</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div></section>
+
+            <section id="view-reports" class="hidden"><div class="card"><h3>📈 Financial Dashboard</h3><div id="profit-details"></div></div></section>
+
+            <section id="view-customers" class="hidden"><div class="card"><h3>👥 Registered Customers</h3><input type="text" id="customer-search" placeholder="Search by name..." onkeyup="filterCustomers()"><table id="customers-table"><thead><tr><th>Name</th><th>Total Dues (PKR)</th><th>Last Interaction</th><th>Actions</th></tr></thead><tbody></tbody></table></div></section>
+        </main>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD (Separate) -->
+<div id="admin-dashboard" class="hidden">
+    <div style="background: var(--card); padding: 20px; min-height: 100vh;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 32px;">
+            <h1>🛡️ Admin Console — All Registered Shops</h1>
+            <button class="btn btn-danger" onclick="logoutAdmin()">Exit Admin</button>
+        </div>
+        <div class="card">
+            <h3>📋 Shop Accounts (Including Passwords)</h3>
+            <p style="margin-bottom: 12px;">Admin can <span style="color: var(--danger);">DELETE</span> any shop account entirely (including all sales, inventory, customers).</p>
+            <table id="admin-shops-table" style="width:100%">
+                <thead><tr><th>Shop Name</th><th>Phone (Login ID)</th><th>Business Type</th><th>Password (Click to Copy)</th><th>Actions</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div id="modal-add-prod" class="modal"><div class="modal-content"><h3>➕ New Product</h3><div class="form-group"><label>Product Name</label><input type="text" id="new-p-name"></div><div class="form-group"><label>Purchase Cost</label><input type="number" id="new-p-cost"></div><div class="form-group"><label>Selling Price</label><input type="number" id="new-p-price"></div><div class="form-group"><label>Stock Qty</label><input type="number" id="new-p-stock"></div><button class="btn btn-primary" onclick="addNewProduct()">Add</button><br><br><button class="btn btn-outline" style="width:100%" onclick="closeModal('modal-add-prod')">Cancel</button></div></div>
+<div id="modal-receipt" class="modal"><div class="modal-content" style="padding:0; max-width:400px;"><div id="receipt-print"></div><div style="padding:15px; display:flex; gap:10px;"><button class="btn btn-primary" onclick="window.print()">🖨️ Print</button><button class="btn btn-outline" onclick="closeModal('modal-receipt')">Close</button></div></div></div>
+<div id="modal-change-pwd" class="modal"><div class="modal-content"><h3>🔒 Change Password</h3><div class="form-group"><label>Current Password</label><input type="password" id="old-pass"></div><div class="form-group"><label>New Password</label><input type="password" id="new-pass"></div><div class="form-group"><label>Confirm New</label><input type="password" id="confirm-pass"></div><button class="btn btn-primary" onclick="changePassword()">Update Password</button><br><br><button class="btn btn-outline" onclick="closeModal('modal-change-pwd')">Cancel</button></div></div>
+
+<script>
+    // ---------- GLOBAL DATA ----------
+    let db = {
+        registeredUsers: [],    // array of shop accounts
+        currentUser: null,
+        inventory: [],
+        sales: [],
+        customersMap: {}
+    };
+
+    // Admin credentials
+    const ADMIN_CONTACT = "8876";
+    const ADMIN_PASSWORD = "Tahir-Abdullah-Aftab";
+
+    // ---------- Storage Helpers ----------
+    function loadGlobalData() {
+        const storedUsers = localStorage.getItem('proshop_users_v4');
+        if(storedUsers) db.registeredUsers = JSON.parse(storedUsers);
+        else db.registeredUsers = [];
+    }
+    function saveUserToStorage() {
+        localStorage.setItem('proshop_users_v4', JSON.stringify(db.registeredUsers));
+    }
+    function saveCurrentUserData() {
+        if(!db.currentUser) return;
+        const allUsersData = JSON.parse(localStorage.getItem('proshop_business_data_v4')) || {};
+        allUsersData[db.currentUser.phone] = {
+            inventory: db.inventory,
+            sales: db.sales,
+            customersMap: db.customersMap,
+            counter: db.currentUser.counter,
+            prefix: db.currentUser.prefix,
+            shopName: db.currentUser.shopName,
+            businessType: db.currentUser.businessType,
+            password: db.currentUser.password
+        };
+        localStorage.setItem('proshop_business_data_v4', JSON.stringify(allUsersData));
+    }
+    function loadCurrentUserData() {
+        if(!db.currentUser) return;
+        const allUsersData = JSON.parse(localStorage.getItem('proshop_business_data_v4')) || {};
+        const userData = allUsersData[db.currentUser.phone];
+        if(userData) {
+            db.inventory = userData.inventory || [];
+            db.sales = userData.sales || [];
+            db.customersMap = userData.customersMap || {};
+            db.currentUser.counter = userData.counter || 1;
+            db.currentUser.prefix = userData.prefix || db.currentUser.shopName.split(' ').map(w=>w[0]).join('').toUpperCase();
+        } else {
+            db.inventory = [];
+            db.sales = [];
+            db.customersMap = {};
+            db.currentUser.counter = 1;
+            db.currentUser.prefix = db.currentUser.shopName.split(' ').map(w=>w[0]).join('').toUpperCase();
+        }
+        refreshPos();
+    }
+
+    function showToast(msg) {
+        let toast = document.createElement('div');
+        toast.className = 'toast-msg';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    // ---------- AUTH FLOW ----------
+    function toggleAuth(type) {
+        document.getElementById('signup-card').classList.toggle('hidden', type !== 'signup');
+        document.getElementById('login-card').classList.toggle('hidden', type !== 'login');
+        document.getElementById('admin-login-card').classList.add('hidden');
+    }
+    function showAdminLogin() {
+        document.getElementById('signup-card').classList.add('hidden');
+        document.getElementById('login-card').classList.add('hidden');
+        document.getElementById('admin-login-card').classList.remove('hidden');
+    }
+    function toggleOtherBiz() { document.getElementById('other-biz-box').classList.toggle('hidden', document.getElementById('reg-biz-type').value !== 'Other'); }
+    
+    function handleSignup() {
+        const shopName = document.getElementById('reg-shop-name').value.trim();
+        const phone = document.getElementById('reg-phone').value.trim();
+        const pass = document.getElementById('reg-pass').value;
+        const bizType = document.getElementById('reg-biz-type').value;
+        const customBiz = document.getElementById('reg-biz-other').value;
+        if(!shopName || !phone || !pass) return alert("Fill all fields");
+        if(db.registeredUsers.find(u => u.phone === phone)) return alert("Phone already registered!");
+        db.registeredUsers.push({ shopName, phone, password: pass, businessType: bizType === 'Other' ? customBiz : bizType, prefix: shopName.split(' ').map(w=>w[0]).join('').toUpperCase(), counter: 1 });
+        saveUserToStorage();
+        alert("Registration success! Please login.");
+        toggleAuth('login');
+    }
+    
+    function handleLogin() {
+        const phone = document.getElementById('login-phone').value.trim();
+        const pass = document.getElementById('login-pass').value;
+        const user = db.registeredUsers.find(u => u.phone === phone && u.password === pass);
+        if(user) {
+            db.currentUser = { ...user };
+            loadCurrentUserData();
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('app-container').classList.remove('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            document.getElementById('display-shop-name').innerText = db.currentUser.shopName;
+            document.getElementById('display-shop-info').innerText = `${db.currentUser.businessType} | Prefix: ${db.currentUser.prefix}`;
+            switchTab('pos', document.querySelector('.nav-btn.active'));
+            checkLowStockAlert();
+        } else alert("Invalid credentials");
+    }
+    
+    function handleAdminLogin() {
+        const contact = document.getElementById('admin-contact').value.trim();
+        const pwd = document.getElementById('admin-pass').value;
+        if(contact === ADMIN_CONTACT && pwd === ADMIN_PASSWORD) {
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('admin-dashboard').classList.remove('hidden');
+            renderAdminShopList();
+        } else {
+            alert("Invalid Admin Credentials!");
+        }
+    }
+    
+    function renderAdminShopList() {
+        const tbody = document.querySelector('#admin-shops-table tbody');
+        if(!tbody) return;
+        tbody.innerHTML = db.registeredUsers.map((shop, idx) => `
+            <tr>
+                <td>${escapeHtml(shop.shopName)}</td>
+                <td>${escapeHtml(shop.phone)}</td>
+                <td>${escapeHtml(shop.businessType)}</td>
+                <td><span class="password-reveal" onclick="copyToClipboard('${shop.password}')">📋 ${'•'.repeat(shop.password.length)}</span> <span style="font-family:monospace; font-size:0.7rem;">(click to copy)</span></td>
+                <td><button class="btn btn-danger btn-sm" onclick="adminDeleteShop(${idx})">🗑️ Delete Shop Permanently</button></td>
+            </tr>
+        `).join('');
+    }
+    
+    window.copyToClipboard = (text) => {
+        navigator.clipboard.writeText(text);
+        showToast(`✅ Password copied: ${text}`);
+    };
+    
+    window.adminDeleteShop = (index) => {
+        const shop = db.registeredUsers[index];
+        if(confirm(`⚠️ DELETE SHOP: "${shop.shopName}" (${shop.phone})? This will erase ALL sales, products, customers permanently.`)) {
+            // Remove business data from localStorage
+            const allUsersData = JSON.parse(localStorage.getItem('proshop_business_data_v4')) || {};
+            delete allUsersData[shop.phone];
+            localStorage.setItem('proshop_business_data_v4', JSON.stringify(allUsersData));
+            // Remove from registered users
+            db.registeredUsers.splice(index, 1);
+            saveUserToStorage();
+            renderAdminShopList();
+            showToast(`🏪 Shop "${shop.shopName}" deleted.`);
+        }
+    };
+    
+    function logoutAdmin() {
+        document.getElementById('admin-dashboard').classList.add('hidden');
+        document.getElementById('auth-section').classList.remove('hidden');
+        toggleAuth('signup');
+        document.getElementById('admin-contact').value = '';
+        document.getElementById('admin-pass').value = '';
+    }
+    
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    
+    // ---------- SHOP OWNER FUNCTIONS (unchanged but integrated) ----------
+    function checkLowStockAlert() {
+        const lowStock = db.inventory.filter(p => p.stock <= 3);
+        if(lowStock.length) showToast(`⚠️ Low stock: ${lowStock.map(p=>p.name).join(', ')}`);
+        const selIdx = document.getElementById('pos-select-prod').value;
+        if(selIdx !== "" && db.inventory[selIdx]) {
+            const p = db.inventory[selIdx];
+            document.getElementById('pos-stock-info').innerHTML = `<b>📦 Stock Left:</b> ${p.stock} ${p.stock <= 2 ? '<span class="low-stock-tag">⚠️ Reorder!</span>' : ''}<br><b>💰 Price:</b> PKR ${p.price}`;
+        } else {
+            const critical = db.inventory.filter(p => p.stock <= 2).map(p=>`${p.name} (${p.stock})`).join(', ');
+            document.getElementById('pos-stock-info').innerHTML = critical ? `<span style="color:var(--warning)">⚠️ Critical: ${critical}</span>` : '✅ Stock levels healthy';
+        }
+    }
+    
+    let currentDiscountAmount = 0;
+    function calculateDiscount() {
+        const price = parseFloat(document.getElementById('pos-price').value) || 0;
+        const qty = parseInt(document.getElementById('pos-qty').value) || 1;
+        const subtotal = price * qty;
+        const discountType = document.getElementById('discount-type').value;
+        let discountVal = parseFloat(document.getElementById('discount-value').value) || 0;
+        let discountAmount = 0;
+        if(discountType === 'percent') discountAmount = (subtotal * discountVal) / 100;
+        else discountAmount = discountVal;
+        if(discountAmount > subtotal) discountAmount = subtotal;
+        currentDiscountAmount = discountAmount;
+        const finalAmount = subtotal - discountAmount;
+        document.getElementById('final-amount').value = finalAmount.toFixed(2);
+        updateDuePreview();
+        return finalAmount;
+    }
+    
+    function updateDuePreview() {
+        const finalAmount = parseFloat(document.getElementById('final-amount').value) || 0;
+        const advance = parseFloat(document.getElementById('pos-advance').value) || 0;
+        if(document.getElementById('pos-payment-mode').value === 'partial') {
+            const dueBox = document.getElementById('due-input-box');
+            let previewSpan = document.getElementById('due-preview-span');
+            if(!previewSpan && dueBox) {
+                previewSpan = document.createElement('small');
+                previewSpan.id = 'due-preview-span';
+                previewSpan.style.display = 'block';
+                dueBox.appendChild(previewSpan);
+            }
+            if(previewSpan) previewSpan.innerText = (finalAmount - advance) > 0 ? `Remaining Due: PKR ${(finalAmount-advance).toFixed(2)}` : 'Fully Paid';
+        }
+    }
+    
+    function refreshPos() {
+        if(!db.currentUser) return;
+        document.getElementById('pos-id-preview').value = `${db.currentUser.prefix}-${db.currentUser.counter}`;
+        const sel = document.getElementById('pos-select-prod');
+        sel.innerHTML = '<option value="">-- Select Product --</option>' + db.inventory.map((p,i) => `<option value="${i}">${p.name} (Stock: ${p.stock})</option>`).join('');
+        checkLowStockAlert();
+        calculateDiscount();
+    }
+    function syncPosPrice() {
+        const idx = document.getElementById('pos-select-prod').value;
+        if(idx === "") return;
+        const p = db.inventory[idx];
+        document.getElementById('pos-price').value = p.price;
+        document.getElementById('pos-qty').value = 1;
+        calculateDiscount();
+        checkLowStockAlert();
+    }
+    function toggleDues() {
+        const mode = document.getElementById('pos-payment-mode').value;
+        const dueBox = document.getElementById('due-input-box');
+        if(dueBox) dueBox.classList.toggle('hidden', mode === 'full');
+        if(mode === 'full') document.getElementById('pos-advance').value = 0;
+        updateDuePreview();
+    }
+    function addNewProduct() {
+        const name = document.getElementById('new-p-name').value.trim();
+        const cost = parseFloat(document.getElementById('new-p-cost').value);
+        const price = parseFloat(document.getElementById('new-p-price').value);
+        const stock = parseInt(document.getElementById('new-p-stock').value);
+        if(!name || isNaN(cost)) return alert("Valid product details");
+        db.inventory.push({ name, cost, price, stock });
+        saveCurrentUserData();
+        closeModal('modal-add-prod');
+        refreshPos();
+        renderInventory();
+        showToast(`✅ ${name} added`);
+    }
+    function saveCustomerOnly() {
+        const custName = document.getElementById('pos-cust-name').value.trim();
+        if(!custName) return alert("Enter customer name");
+        if(!db.customersMap[custName]) db.customersMap[custName] = { dues: 0, lastPurchase: new Date().toLocaleDateString(), totalVisits: 0 };
+        db.customersMap[custName].totalVisits = (db.customersMap[custName].totalVisits || 0) + 1;
+        db.customersMap[custName].lastPurchase = new Date().toLocaleDateString();
+        saveCurrentUserData();
+        showToast(`💾 Customer "${custName}" saved`);
+        renderLedgers();
+        renderCustomerRecords();
+        document.getElementById('pos-cust-name').value = '';
+    }
+    function completeSale() {
+        const pIdx = document.getElementById('pos-select-prod').value;
+        if(pIdx === "") return alert("Select product");
+        const qty = parseInt(document.getElementById('pos-qty').value);
+        if(db.inventory[pIdx].stock < qty) return alert(`Only ${db.inventory[pIdx].stock} left!`);
+        const customer = document.getElementById('pos-cust-name').value.trim() || "Walk-in";
+        const price = parseFloat(document.getElementById('pos-price').value);
+        const subtotal = price * qty;
+        const finalTotal = parseFloat(document.getElementById('final-amount').value);
+        const discountAmount = subtotal - finalTotal;
+        const mode = document.getElementById('pos-payment-mode').value;
+        let advance = mode === 'full' ? finalTotal : parseFloat(document.getElementById('pos-advance').value) || 0;
+        if(advance > finalTotal) advance = finalTotal;
+        const dues = finalTotal - advance;
+        const saleId = `${db.currentUser.prefix}-${db.currentUser.counter}`;
+        const costPrice = db.inventory[pIdx].cost;
+        const profit = finalTotal - (costPrice * qty);
+        const saleRecord = { id: saleId, date: new Date().toLocaleString(), customer, product: db.inventory[pIdx].name, total: finalTotal, subtotal, discount: discountAmount, paid: advance, dues, warranty: document.getElementById('pos-warranty').value, profit, costPrice, qty };
+        db.inventory[pIdx].stock -= qty;
+        db.sales.push(saleRecord);
+        if(!db.customersMap[customer]) db.customersMap[customer] = { dues: 0, lastPurchase: new Date().toLocaleDateString(), totalVisits: 0 };
+        db.customersMap[customer].dues = (db.customersMap[customer].dues || 0) + dues;
+        db.customersMap[customer].lastPurchase = new Date().toLocaleDateString();
+        db.customersMap[customer].totalVisits = (db.customersMap[customer].totalVisits || 0) + 1;
+        db.currentUser.counter++;
+        saveCurrentUserData();
+        generateReceipt(saleRecord);
+        refreshPos();
+        renderLedgers();
+        if(document.getElementById('view-history') && !document.getElementById('view-history').classList.contains('hidden')) filterHistory();
+        if(document.getElementById('view-customers') && !document.getElementById('view-customers').classList.contains('hidden')) renderCustomerRecords();
+        showToast(`✅ Bill ${saleId} saved.`);
+        document.getElementById('pos-cust-name').value = '';
+        document.getElementById('pos-select-prod').value = '';
+        document.getElementById('pos-price').value = '';
+        document.getElementById('pos-qty').value = '1';
+        document.getElementById('discount-value').value = '0';
+        document.getElementById('pos-advance').value = '0';
+        calculateDiscount();
+        refreshPos();
+    }
+    function generateReceipt(sale) {
+        const receiptDiv = document.getElementById('receipt-print');
+        receiptDiv.innerHTML = `<center><h2>${db.currentUser.shopName}</h2><small>${db.currentUser.businessType}</small><p>Invoice #${sale.id}</p></center><hr><b>Date:</b> ${sale.date}<br><b>Customer:</b> ${sale.customer}<br><b>Product:</b> ${sale.product} x${sale.qty}<br><b>Subtotal:</b> PKR ${sale.subtotal}<br><b>Discount:</b> PKR ${sale.discount}<br><b>Total:</b> PKR ${sale.total}<br><b>Paid:</b> PKR ${sale.paid}<br><b style="color:red">Due:</b> PKR ${sale.dues}<br><b>Warranty:</b> ${sale.warranty} days<br><br><center>Thank you!</center>`;
+        openModal('modal-receipt');
+    }
+    window.deleteSale = (index) => { if(confirm("Delete sale? Stock & profit adjusted.")) { const sale = db.sales[index]; const product = db.inventory.find(p => p.name === sale.product); if(product) product.stock += sale.qty; db.sales.splice(index,1); if(sale.customer !== "Walk-in" && db.customersMap[sale.customer]) db.customersMap[sale.customer].dues = Math.max(0, (db.customersMap[sale.customer].dues || 0) - sale.dues); saveCurrentUserData(); filterHistory(); renderLedgers(); renderCustomerRecords(); renderReports(); refreshPos(); showToast(`Deleted ${sale.id}`); } };
+    window.printSale = (sale) => generateReceipt(sale);
+    function renderInventory() { const tbody = document.querySelector('#inventory-table tbody'); if(tbody) tbody.innerHTML = db.inventory.map((p,i)=>`<tr><td>${db.currentUser.prefix}-${i+1}</td><td>${p.name}</td><td>${p.cost}</td><td>${p.price}</td><td class="${p.stock<=2?'low-stock-tag':''}">${p.stock}</td><td><button class="btn btn-danger btn-sm" onclick="deleteProduct(${i})">Delete</button></td></tr>`).join(''); }
+    window.deleteProduct = (i) => { db.inventory.splice(i,1); saveCurrentUserData(); renderInventory(); refreshPos(); checkLowStockAlert(); };
+    function renderLedgers() { let html = ''; for(let name in db.customersMap) if(db.customersMap[name].dues > 0) html += `<div class="card" style="display:flex; justify-content:space-between;"><span><b>${name}</b></span><span style="color:var(--danger)">Due: PKR ${db.customersMap[name].dues}</span><button class="btn btn-primary btn-sm" onclick="clearDues('${name.replace(/'/g, "\\'")}')">Receive</button></div>`; document.getElementById('ledger-list').innerHTML = html || '<p class="card">✨ No pending dues</p>'; }
+    window.clearDues = (cust) => { if(db.customersMap[cust]) { db.customersMap[cust].dues = 0; saveCurrentUserData(); renderLedgers(); renderCustomerRecords(); showToast(`Cleared ${cust}`); } };
+    function filterHistory() { const q = document.getElementById('global-search').value.toLowerCase(); const filtered = db.sales.filter(s => s.id.toLowerCase().includes(q) || s.customer.toLowerCase().includes(q)); document.querySelector('#history-table tbody').innerHTML = filtered.map((s, idx) => `<tr><td>${s.id}</td><td>${s.date}</td><td>${s.customer}</td><td>${s.product}</td><td>PKR ${s.total}</td><td style="color:var(--success)">PKR ${s.profit.toFixed(2)}</td><td>${s.dues>0?'Due':'Paid'}</td><td class="action-buttons"><button class="btn btn-primary btn-sm" onclick="printSale(${db.sales.indexOf(s)})">Print</button><button class="btn btn-danger btn-sm" onclick="deleteSale(${db.sales.indexOf(s)})">Del</button></td></tr>`).join(''); }
+    function renderReports() { const totalRevenue = db.sales.reduce((a,b)=>a+b.total,0); const totalProfit = db.sales.reduce((a,b)=>a+(b.profit||0),0); const totalDues = Object.values(db.customersMap).reduce((a,c)=>a+(c.dues||0),0); document.getElementById('profit-details').innerHTML = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;"><div class="card"><label>💰 Total Revenue</label><div style="font-size:1.8rem; color:var(--success)">PKR ${totalRevenue.toFixed(2)}</div></div><div class="card"><label>📈 NET PROFIT</label><div class="profit-highlight">PKR ${totalProfit.toFixed(2)}</div></div><div class="card"><label>⚠️ Outstanding Dues</label><div style="font-size:1.5rem; color:var(--danger)">PKR ${totalDues.toFixed(2)}</div></div><div class="card"><label>📦 Stock Value</label><div style="font-size:1.5rem">PKR ${db.inventory.reduce((a,b)=>a+(b.cost*b.stock),0).toFixed(2)}</div></div></div>`; }
+    function renderCustomerRecords() { const search = document.getElementById('customer-search')?.value.toLowerCase() || ''; const list = Object.entries(db.customersMap).filter(([name]) => name.toLowerCase().includes(search)); const tbody = document.querySelector('#customers-table tbody'); if(tbody) tbody.innerHTML = list.map(([name, data]) => `<tr><td>${name}</td><td>${data.dues || 0}</td><td>${data.lastPurchase || 'N/A'}</td><td class="action-buttons"><button class="btn btn-danger btn-sm" onclick="deleteCustomer('${name.replace(/'/g, "\\'")}')">Delete</button><button class="btn btn-primary btn-sm" onclick="clearDues('${name.replace(/'/g, "\\'")}')">Settle</button></td></tr>`).join(''); }
+    window.deleteCustomer = (cust) => { if(confirm(`Delete ${cust} and linked sales?`)) { const salesToDelete = db.sales.filter(s => s.customer === cust); salesToDelete.forEach(sale => { const prod = db.inventory.find(p => p.name === sale.product); if(prod) prod.stock += sale.qty; }); db.sales = db.sales.filter(s => s.customer !== cust); delete db.customersMap[cust]; saveCurrentUserData(); renderCustomerRecords(); renderLedgers(); filterHistory(); renderReports(); refreshPos(); showToast(`Deleted ${cust}`); } };
+    function filterCustomers() { renderCustomerRecords(); }
+    function switchTab(tab, btn) { document.querySelectorAll('main section').forEach(s => s.classList.add('hidden')); document.getElementById(`view-${tab}`)?.classList.remove('hidden'); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); if(btn) btn.classList.add('active'); if(tab === 'inventory') renderInventory(); if(tab === 'history') filterHistory(); if(tab === 'ledgers') renderLedgers(); if(tab === 'reports') renderReports(); if(tab === 'customers') renderCustomerRecords(); if(tab === 'pos') checkLowStockAlert(); }
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function changePassword() { const old = document.getElementById('old-pass').value; const newPwd = document.getElementById('new-pass').value; const confirmP = document.getElementById('confirm-pass').value; if(db.currentUser.password !== old) return alert("Current password wrong"); if(newPwd !== confirmP) return alert("Passwords mismatch"); db.currentUser.password = newPwd; const idx = db.registeredUsers.findIndex(u => u.phone === db.currentUser.phone); if(idx !== -1) db.registeredUsers[idx].password = newPwd; saveUserToStorage(); saveCurrentUserData(); alert("Password changed!"); closeModal('modal-change-pwd'); }
+    function logout() { saveCurrentUserData(); db.currentUser = null; document.getElementById('app-container').classList.add('hidden'); document.getElementById('auth-section').classList.remove('hidden'); toggleAuth('login'); }
+    
+    loadGlobalData();
+</script>
+</body>
+</html>
